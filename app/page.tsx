@@ -218,6 +218,33 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="trip-reviews" aria-labelledby="trip-reviews-heading">
+        <style>{`
+          .trip-reviews { padding: 28px 5vw 36px; background: var(--paper, #f7f8f4); border-top: 1px solid var(--line); }
+          .trip-reviews-inner { max-width: 1500px; margin: 0 auto; }
+          .trip-reviews h2 { margin: 0 0 12px; color: var(--ink); font-size: clamp(20px, 2.5vw, 29px); }
+          .trip-review-photos { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 4px 12px; margin: 0 -4px; }
+          .trip-review-photos a { display: block; flex: 0 0 clamp(112px, 14vw, 158px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px; background: #e3e9e2; scroll-snap-align: start; }
+          .trip-review-photos a:focus-visible { outline: 2px solid var(--green, #28583e); outline-offset: 2px; }
+          .trip-review-photos img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+        `}</style>
+        <div className="trip-reviews-inner">
+          <h2 id="trip-reviews-heading">ภาพรีวิวจากทริป</h2>
+          <div className="trip-review-photos">
+            {Array.from({ length: 18 }, (_, index) => {
+              const number = String(index + 1).padStart(2, "0");
+              const src = `/weena-review-${number}.webp`;
+              return (
+                <a key={src} href={src} target="_blank" rel="noreferrer" aria-label={`เปิดภาพรีวิวที่ ${index + 1} ในแท็บใหม่`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" loading="lazy" decoding="async" />
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <footer>
         <div className="brand footer-brand"><span className="brand-wordmark">Weena</span><span className="brand-divider" /><span className="brand-caption">NATURE · ADVENTURE · MEMORIES</span></div>
         <p>ตัวแทนบริษัท เข้าป่า Two Days One Night Trip</p>
