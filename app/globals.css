@@ -197,6 +197,14 @@ dl { margin: 0; }
 dl > div { border-top: 1px solid var(--line); padding: 16px 0; display: grid; grid-template-columns: 125px 1fr; gap: 15px; }
 dt { color: var(--muted); font-size: 10px; }
 dd { margin: 0; font-size: 13px; line-height: 1.65; font-weight: 700; }
+dl > .travel-rounds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.travel-rounds dt { font-size: 12px; }
+.travel-round-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.travel-round-list li { min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
+@media (min-width: 340px) {
+  .travel-round-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .detail-section { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 20px; }
 .detail-section h3 { margin: 0 0 12px; font-size: 16px; letter-spacing: -.01em; }
 .detail-section ul, .detail-section ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }

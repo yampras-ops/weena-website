@@ -16,6 +16,52 @@ const forms = {
   "ในประเทศ": "https://forms.gle/VmqBhkGDQyjJrQKJ7",
 };
 
+const roundPricePattern = /\s*\((?:ปี\s+\d{4}\s+ราคา\s+)?(\d{1,3}(?:,\d{3})+)(?:\s*บาท(?:\/ท่าน)?)?\)/;
+
+function travelRounds(dates: string) {
+  return dates.split("·").map((round) => ({
+    date: round.replace(roundPricePattern, "").trim(),
+    price: round.match(roundPricePattern)?.[1],
+  })).filter(({ date }) => date);
+}
+
+function tripDateSummary(dates: string) {
+  return travelRounds(dates).map(({ date }) => date).join(" · ");
+}
+
+function TravelRoundDetails({ trip }: { trip: Trip }) {
+  const rounds = travelRounds(trip.dates);
+  const differentPrices = rounds.filter(({ price }) => price && price !== trip.price);
+
+  return (
+    <dl>
+      <div className="travel-rounds">
+        <dt>รอบเดินทาง</dt>
+        <dd>
+          {rounds.length ? (
+            <ul className="travel-round-list" role="list">
+              {rounds.map(({ date }, index) => <li key={index}>{date}</li>)}
+            </ul>
+          ) : "สอบถามรอบเดินทาง"}
+        </dd>
+      </div>
+      <div><dt>ราคาเริ่มต้น</dt><dd>{trip.price ? `฿${trip.price} / ท่าน` : "รอยืนยันราคา"}</dd></div>
+      {!!differentPrices.length && (
+        <div className="travel-rounds">
+          <dt>ราคาตามรอบ</dt>
+          <dd>
+            <ul className="travel-round-list" role="list">
+              {differentPrices.map(({ date, price }, index) => (
+                <li key={index}>{date}<br />฿{price} / ท่าน</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
 const recommendedTripNames = ["หุบเขาเสือกระโจน", "ภูเขาหิมะหย่าลา", "Kowloon Peak", "Mardi Himal", "ฮาร์บิน", "สี่ดรุณี ปี้เผิงโกว"];
 
 const hiddenTripNames = new Set(["ป่าลับ", "สันเย็น จ.สุราษฎร์ฯ"]);
@@ -49,7 +95,7 @@ function TripCard({ trip, onOpen }: { trip: Trip; onOpen: (trip: Trip) => void }
       <div className="trip-body">
         <div className="trip-kicker">{trip.place || countryNames[trip.code]}</div>
         <h3><button className="trip-title-button" onClick={() => onOpen(trip)}>{trip.name}</button></h3>
-        <p className="dates">{trip.dates}</p>
+        <p className="dates">{tripDateSummary(trip.dates)}</p>
         <div className="price-row">
           <div><small>เริ่มต้น</small><strong>{trip.price ? `฿${trip.price}` : "รอยืนยันราคา"}</strong></div>
           <button className="details-button" onClick={() => onOpen(trip)}>รายละเอียด</button>
@@ -150,7 +196,7 @@ export default function Home() {
                   <div>
                     <p>{trip.place || countryNames[trip.code]} · {trip.type}</p>
                     <h3>{trip.name}</h3>
-                    <span>{trip.dates}</span>
+                    <span>{tripDateSummary(trip.dates)}</span>
                   </div>
                   <div className="promo-price">
                     <strong>{trip.price ? `฿${trip.price}` : "รอยืนยันราคา"}</strong>
@@ -267,10 +313,7 @@ export default function Home() {
               <p className="eyebrow">{selected.place || countryNames[selected.code]} · {selected.type}</p>
               <h2>{selected.name}</h2>
               {selected.summary && <p className="trip-summary">{selected.summary}</p>}
-              <dl>
-                <div><dt>รอบเดินทาง</dt><dd>{selected.dates}</dd></div>
-                <div><dt>ราคาเริ่มต้น</dt><dd>{selected.price ? `฿${selected.price} / ท่าน` : "รอยืนยันราคา"}</dd></div>
-              </dl>
+              <TravelRoundDetails trip={selected} />
               {!!selected.highlights.length && (
                 <div className="detail-section">
                   <h3>ไฮไลต์ทริป</h3>
