@@ -21,8 +21,8 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: "/favicon.svg?v=tent-1",
+    shortcut: "/favicon.svg?v=tent-1",
   },
   openGraph: {
     title: "Weena Tour | เข้าป่า 2 Days 1 Night",
