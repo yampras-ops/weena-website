@@ -259,6 +259,8 @@ dl > .travel-rounds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .license { margin-top: 35px; }
   .modal { grid-template-columns: 1fr; }
   .modal-gallery { display: none; }
+  .modal-gallery.has-photos { display: flex; overflow-x: auto; }
+  .modal-gallery.has-photos > div { flex: 0 0 min(75%, 290px); }
   .include-grid { grid-template-columns: 1fr; gap: 0; }
   .modal-actions { grid-template-columns: 1fr; }
   footer p { display: none; }
@@ -319,3 +321,8 @@ dl > .travel-rounds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .mobile-columns-3 .price-row, .mobile-columns-4 .price-row { border: 0; padding: 0; }
   .mobile-columns-3 .price-row strong, .mobile-columns-4 .price-row strong { font-size: 12px; line-height: 1.4; }
 }
+
+.trip-contact-note { max-width: 1500px; margin: auto; padding: 32px 5vw; }
+.trip-contact-note h2 { font-size: 22px; margin: 0 0 10px; }
+.trip-contact-note p { margin: 0 0 8px; line-height: 1.65; }
+.trip-contact-note a { color: var(--green); text-decoration: underline; }

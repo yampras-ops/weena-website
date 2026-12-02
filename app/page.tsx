@@ -25,8 +25,26 @@ function travelRounds(dates: string) {
   })).filter(({ date }) => date);
 }
 
-function tripDateSummary(dates: string) {
-  return travelRounds(dates).map(({ date }) => date).join(" · ");
+function tripStatus(trip: Trip) {
+  return trip.privateGroupMinimum
+    ? `รับเฉพาะ Private Group ตั้งแต่ ${trip.privateGroupMinimum} ท่านขึ้นไป`
+    : "รอรอบใหม่";
+}
+
+function tripDateSummary(trip: Trip) {
+  const rounds = travelRounds(trip.dates);
+  const dates = rounds.slice(0, 2).map(({ date }) => date).join(" · ");
+  return dates ? dates + (rounds.length > 2 ? ` · อีก ${rounds.length - 2} รอบ` : "") : tripStatus(trip);
+}
+
+function startingPrice(trip: Trip) {
+  if (!trip.dates) return trip.privateGroupMinimum ? "สอบถามราคาแบบกลุ่ม" : "รอยืนยันราคา";
+  const prices = travelRounds(trip.dates)
+    .map(({ price }) => price || trip.price)
+    .filter((price): price is string => Boolean(price));
+  return prices.length
+    ? `฿${Math.min(...prices.map((price) => Number(price.replaceAll(",", "")))).toLocaleString("en-US")}`
+    : "รอยืนยันราคา";
 }
 
 function TravelRoundDetails({ trip }: { trip: Trip }) {
@@ -42,10 +60,10 @@ function TravelRoundDetails({ trip }: { trip: Trip }) {
             <ul className="travel-round-list" role="list">
               {rounds.map(({ date }, index) => <li key={index}>{date}</li>)}
             </ul>
-          ) : "สอบถามรอบเดินทาง"}
+          ) : tripStatus(trip)}
         </dd>
       </div>
-      <div><dt>ราคาเริ่มต้น</dt><dd>{trip.price ? `฿${trip.price} / ท่าน` : "รอยืนยันราคา"}</dd></div>
+      <div><dt>ราคาเริ่มต้น</dt><dd>{startingPrice(trip)}{startingPrice(trip).startsWith("฿") && " / ท่าน"}</dd></div>
       {!!differentPrices.length && (
         <div className="travel-rounds">
           <dt>ราคาตามรอบ</dt>
@@ -64,7 +82,7 @@ function TravelRoundDetails({ trip }: { trip: Trip }) {
 
 const recommendedTripNames = ["หุบเขาเสือกระโจน", "ภูเขาหิมะหย่าลา", "Kowloon Peak", "Mardi Himal", "ฮาร์บิน", "สี่ดรุณี ปี้เผิงโกว"];
 
-const hiddenTripNames = new Set(["ป่าลับ", "สันเย็น จ.สุราษฎร์ฯ"]);
+const hiddenTripNames = new Set(["ป่าลับ"]);
 const availableTrips = Array.from(
   trips
     .filter((trip) => !hiddenTripNames.has(trip.name))
@@ -95,9 +113,9 @@ function TripCard({ trip, onOpen }: { trip: Trip; onOpen: (trip: Trip) => void }
       <div className="trip-body">
         <div className="trip-kicker">{trip.place || countryNames[trip.code]}</div>
         <h3><button className="trip-title-button" onClick={() => onOpen(trip)}>{trip.name}</button></h3>
-        <p className="dates">{tripDateSummary(trip.dates)}</p>
+        <p className="dates">{tripDateSummary(trip)}</p>
         <div className="price-row">
-          <div><small>เริ่มต้น</small><strong>{trip.price ? `฿${trip.price}` : "รอยืนยันราคา"}</strong></div>
+          <div><small>เริ่มต้น</small><strong>{startingPrice(trip)}</strong></div>
           <button className="details-button" onClick={() => onOpen(trip)}>รายละเอียด</button>
         </div>
       </div>
@@ -196,10 +214,10 @@ export default function Home() {
                   <div>
                     <p>{trip.place || countryNames[trip.code]} · {trip.type}</p>
                     <h3>{trip.name}</h3>
-                    <span>{tripDateSummary(trip.dates)}</span>
+                    <span>{tripDateSummary(trip)}</span>
                   </div>
                   <div className="promo-price">
-                    <strong>{trip.price ? `฿${trip.price}` : "รอยืนยันราคา"}</strong>
+                    <strong>{startingPrice(trip)}</strong>
                     <button onClick={() => setSelected(trip)}>ดูรายละเอียด →</button>
                   </div>
                 </div>
@@ -291,9 +309,16 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="trip-contact-note" aria-labelledby="trip-contact-title">
+        <h2 id="trip-contact-title">ทริปที่สอบถามกับแอดมินโดยตรง</h2>
+        <p>โป่งลึก บางกลอย · โป่งแง้น · เกาะร้านเป็ดร้านไก่ · ห้วยกุ๊บกั๊บ+แม่กำปอง · เขาอ่างแก้ว · Tam Dao</p>
+        <p>ทริปเหล่านี้ติดต่อแอดมินทาง <a href="https://lin.ee/WcSB5VV" target="_blank" rel="noreferrer">LINE @weena2d1n</a> เท่านั้น</p>
+      </section>
+
       <footer>
         <div className="brand footer-brand"><span className="brand-wordmark">Weena</span><span className="brand-divider" /><span className="brand-caption">NATURE · ADVENTURE · MEMORIES</span></div>
         <p>ตัวแทนบริษัท เข้าป่า Two Days One Night Trip</p>
+        <span>รหัสเซลล์ TW-706</span>
         <a href="#top">กลับด้านบน ↑</a>
       </footer>
 
@@ -340,10 +365,19 @@ export default function Home() {
                   </div>
                 )}
               </div>
+              {selected.conditions?.length ? (
+                <div className="detail-section">
+                  <h3>เงื่อนไขการเข้าร่วมทริป</h3>
+                  <ul>{selected.conditions.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              ) : null}
+              {selected.payment && (
+                <div className="detail-section"><h3>การชำระเงิน</h3><p>{selected.payment}</p></div>
+              )}
               <div className="modal-actions">
-                <a href={forms[selected.type]} target="_blank" rel="noreferrer">จองทริปนี้ <span>↗</span></a>
+                {selected.dates && !selected.privateGroupMinimum && <a href={forms[selected.type]} target="_blank" rel="noreferrer">จองทริปนี้ <span>↗</span></a>}
                 {selected.link && <a href={selected.link} target="_blank" rel="noreferrer" className="pdf-link">เปิดโปรแกรม PDF <span>↗</span></a>}
-                <a href="https://lin.ee/WcSB5VV" target="_blank" rel="noreferrer" className="outline">สอบถามทาง LINE</a>
+                <a href="https://lin.ee/WcSB5VV" target="_blank" rel="noreferrer" className="outline">{selected.programOnLine ? "ขอโปรแกรมทริปทาง LINE @weena2d1n" : selected.privateGroupMinimum ? "สอบถาม Private Group ทาง LINE" : "สอบถามทาง LINE"}</a>
               </div>
               <p className="fine-print">ราคาและรอบเดินทางอาจเปลี่ยนแปลง กรุณาสอบถามและยืนยันกับทีม Weena ก่อนชำระเงิน</p>
             </div>
